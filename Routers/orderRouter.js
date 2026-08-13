@@ -1,11 +1,11 @@
 import express from 'express';
 import { placeOrder, getCustomerOrders, getAllOrders, updateOrderStatus, deleteOrder, getAdminStats, cancelOrder, getOrderById } from '../Controllers/orderController.js';
-import { verifyJWT } from '../Controllers/authController.js';
+import { verifyJWT, optionalJWT } from '../Controllers/authController.js';
 
 const router = express.Router();
 
 // Customer endpoints
-router.post('/', verifyJWT, placeOrder);
+router.post('/', optionalJWT, placeOrder);
 router.get('/my-orders', verifyJWT, getCustomerOrders);
 
 // Admin endpoints

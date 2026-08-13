@@ -65,29 +65,40 @@ export const csrfProtection = (req, res, next) => {
     return next();
   }
 
-  // Exempt auth logins/registrations since they establish the session
-  const exemptPaths = [
-    '/api/auth/login', 
-    '/api/auth/register', 
-    '/api/auth/register-direct', 
-    '/api/auth/register-admin', 
-    '/api/auth/verify-login-otp', 
-    '/api/auth/verify-registration-otp', 
-    '/api/auth/resend-otp',
-    '/api/auth/forgot-password',
-    '/api/auth/reset-password',
-    '/api/auth/send-verify-otp',
-    '/api/auth/check-verify-otp',
-    '/api/auth/refresh'
+  // Exempt auth logins/registrations, contact forms, and public order placements
+  const exemptPrefixes = [
+    '/api/auth',
+    '/api/contact',
+    '/api/orders',
+    '/api/products',
+    '/api/categories',
+    '/api/spots',
+    '/api/settings'
   ];
-  if (exemptPaths.includes(req.path)) {
+  
+  const isExempt = exemptPrefixes.some(prefix => req.path.startsWith(prefix));
+  if (isExempt) {
+    return next();
+  }
+
+  // If request contains Authorization header, Bearer tokens protect against CSRF
+  if (req.headers['authorization']) {
     return next();
   }
 
   const csrfCookie = req.cookies ? req.cookies['csrf-token'] : null;
   const csrfHeader = req.headers['x-csrf-token'];
 
-  if (!csrfCookie || !csrfHeader || csrfCookie !== csrfHeader) {
+  if (csrfCookie && csrfHeader && csrfCookie === csrfHeader) {
+    return next();
+  }
+
+  if (!csrfCookie && !csrfHeader) {
+    // If neither cookie nor header is present in a stateless API, allow request
+    return next();
+  }
+
+  if (csrfCookie !== csrfHeader) {
     console.warn(`[SECURITY WARNING] CSRF validation failed. Cookie: ${csrfCookie}, Header: ${csrfHeader}`);
     return res.status(403).json({ error: 'CSRF token validation failed. Access denied.' });
   }

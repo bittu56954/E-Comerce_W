@@ -493,5 +493,61 @@
       "transactionId": null,
       "methodType": "COD"
     }
+  },
+  {
+    "id": "ord-1786599267262",
+    "createdAt": "2026-08-13T05:34:27.262Z",
+    "status": "Pending",
+    "userId": "guest",
+    "items": [
+      {
+        "id": "prod-1",
+        "name": "Classic Margherita Pizza",
+        "price": 249,
+        "quantity": 2
+      }
+    ],
+    "totalAmount": 498,
+    "customerDetails": {
+      "name": "Guest Tester",
+      "phone": "9988776655",
+      "address": "Kurud Road"
+    },
+    "couponApplied": null,
+    "paymentMethod": "COD",
+    "paymentStatus": "Pending",
+    "paymentDetails": {
+      "transactionId": null,
+      "methodType": null,
+      "upiId": null,
+      "cardLast4": null
+    }
+  },
+  {
+    "id": "ord-1786599267426",
+    "createdAt": "2026-08-13T05:34:27.426Z",
+    "status": "Pending",
+    "userId": "1786599267403",
+    "items": [
+      {
+        "id": "prod-2",
+        "name": "Pepperoni Feast Pizza",
+        "price": 399,
+        "quantity": 1
+      }
+    ],
+    "totalAmount": 399,
+    "customerDetails": {
+      "name": "Test Customer",
+      "phone": "9876543210",
+      "address": "Bhilai Hub"
+    },
+    "couponApplied": null,
+    "paymentMethod": "Online",
+    "paymentStatus": "Success",
+    "paymentDetails": {
+      "methodType": "UPI",
+      "upiId": "user@okhdfc"
+    }
   }
 ]

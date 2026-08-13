@@ -13,7 +13,7 @@ import Footer from "./components/Footer";
 import AdminPanel from "./components/AdminPanel";
 import AdminLogin from "./components/AdminLogin";
 import AdminRegister from "./components/AdminRegister";
-import OrderConfirmation from "./components/OrderConfirmation";
+import OrderConfirmation from "./components/OrderConfirmation"; 
 import Toast from "./components/Toast";
 import DeveloperBadge from "./components/DeveloperBadge";
 

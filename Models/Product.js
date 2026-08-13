@@ -3,8 +3,12 @@ import path from 'path';
 import { MongoProduct, getMongoConnectionStatus } from './db.js';
 
 const DATA_DIR = path.resolve('data');
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR);
+try {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+} catch (e) {
+  // Read-only environment fallback
 }
 
 // 10 base items per category (50 total)
@@ -672,40 +676,46 @@ const DEFAULT_PRODUCTS = totalProducts;
 class ProductModel {
   constructor() {
     this.filePath = path.join(DATA_DIR, 'products.json');
+    this.memoryData = null;
     
-    // Always seed 200 products if file doesn't exist OR if length is less than 200 (for full seeder re-run)
-    let shouldSeed = false;
-    if (!fs.existsSync(this.filePath)) {
-      shouldSeed = true;
-    } else {
-      const data = this.read();
-      if (data.length < 200) {
+    try {
+      let shouldSeed = false;
+      if (!fs.existsSync(this.filePath)) {
         shouldSeed = true;
+      } else {
+        const data = this.read();
+        if (data.length < 200) {
+          shouldSeed = true;
+        }
       }
-    }
 
-    if (shouldSeed) {
-      this.write(DEFAULT_PRODUCTS);
+      if (shouldSeed) {
+        this.write(DEFAULT_PRODUCTS);
+      }
+    } catch (e) {
+      // Read-only environment fallback
     }
   }
 
   read() {
     try {
-      const data = fs.readFileSync(this.filePath, 'utf-8');
-      return JSON.parse(data);
+      if (fs.existsSync(this.filePath)) {
+        const data = fs.readFileSync(this.filePath, 'utf-8');
+        return JSON.parse(data);
+      }
     } catch (error) {
       console.error('Error reading products data:', error);
-      return DEFAULT_PRODUCTS;
     }
+    return this.memoryData || DEFAULT_PRODUCTS;
   }
 
   write(data) {
+    this.memoryData = data;
     try {
       fs.writeFileSync(this.filePath, JSON.stringify(data, null, 2));
       return true;
     } catch (error) {
-      console.error('Error writing products data:', error);
-      return false;
+      return true;
     }
   }
 

@@ -21,7 +21,10 @@ import { nosqlInjectionGuard, xssSanitizer, csrfProtection } from './Middleware/
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Apply Helmet for Secure HTTP Headers  (disabling contentSecurityPolicy in development if needed, or keeping default)
+// Trust proxy for Vercel, reverse proxies, and local vite dev server
+app.set('trust proxy', 1);
+
+// Apply Helmet for Secure HTTP Headers (disabling contentSecurityPolicy in development if needed, or keeping default)
 app.use(helmet({
   contentSecurityPolicy: false // Keep it false to make sure front-end dynamic assets from dev server loads properly
 }));
@@ -32,13 +35,17 @@ app.use(cookieParser());
 // Rate Limiting to prevent Brute-Force and DoS attempts
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 150, // Limit each IP to 150 requests per windowMs
-  message: { error: 'Too many requests from this IP. Please try again after 15 minutes.' }
+  max: 1000, // Generous limit per IP for single page apps with multiple assets
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests from this IP. Please try again after a moment.' }
 });
 
 const authLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
-  max: 10, // Limit each IP to 10 auth requests per minute
+  max: 50, // Limit each IP to 50 auth requests per minute
+  standardHeaders: true,
+  legacyHeaders: false,
   message: { error: 'Too many login or registration attempts. Please wait 1 minute.' }
 });
 
@@ -62,13 +69,11 @@ app.use(cors({
   credentials: true
 }));
 
-// Ensure Database connection is active before processing requests
-app.use(async (req, res, next) => {
-  try {
-    await ensureDbConnection();
-  } catch (err) {
-    console.error('Database connection wait failed:', err.message);
-  }
+// Non-blocking Database connection check
+app.use((req, res, next) => {
+  ensureDbConnection().catch((err) => {
+    console.error('Database connection check error:', err.message);
+  });
   next();
 });
 
@@ -77,7 +82,6 @@ app.use((req, res, next) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
   next();
 });
-
 
 // API Routes
 app.use('/api/auth', authRouter);
@@ -100,12 +104,15 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Internal Server Exception inside E-Commerce gateway.' });
 });
 
-app.listen(PORT, () => {
-  console.log(`====================================================`);
-  console.log(`🛒 ZOMATO E-COMMERCE SERVER RUNNING: http://localhost:${PORT}`);
-  console.log(`🔑 AUTH STACK: JWT Encryption Handshake Active`);
-  console.log(`📂 PERSISTENCE: Local JSON Document Storage (data/*.json)`);
-  console.log(`====================================================`);
-});
+// Only listen directly when not running in Vercel Serverless environment
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`====================================================`);
+    console.log(`🛒 ZOMATO E-COMMERCE SERVER RUNNING: http://localhost:${PORT}`);
+    console.log(`🔑 AUTH STACK: JWT Encryption Handshake Active`);
+    console.log(`📂 PERSISTENCE: Local JSON Document Storage (data/*.json)`);
+    console.log(`====================================================`);
+  });
+}
 
 export default app;

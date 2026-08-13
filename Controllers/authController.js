@@ -151,7 +151,7 @@ export const login = async (req, res) => {
     const accessToken = jwt.sign(
       { id: user.id, email: user.email, isAdmin: user.isAdmin || false },
       JWT_SECRET,
-      { expiresIn: '15m' }
+      { expiresIn: '7d' }
     );
 
     const refreshToken = jwt.sign(
@@ -170,11 +170,11 @@ export const login = async (req, res) => {
     });
 
     // Generate CSRF token for double-submit check
-    const csrfToken = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '15m' });
+    const csrfToken = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '7d' });
     res.cookie('csrf-token', csrfToken, {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 15 * 60 * 1000
+      maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
     res.cookie('refreshToken', refreshToken, {
@@ -259,7 +259,7 @@ export const verifyRegistrationOtp = async (req, res) => {
     const accessToken = jwt.sign(
       { id: newUser.id, email: newUser.email, isAdmin: false },
       JWT_SECRET,
-      { expiresIn: '15m' }
+      { expiresIn: '7d' }
     );
 
     const refreshToken = jwt.sign(
@@ -282,11 +282,11 @@ export const verifyRegistrationOtp = async (req, res) => {
     });
 
     // Generate CSRF token for double-submit check
-    const csrfToken = jwt.sign({ id: newUser.id }, JWT_SECRET, { expiresIn: '15m' });
+    const csrfToken = jwt.sign({ id: newUser.id }, JWT_SECRET, { expiresIn: '7d' });
     res.cookie('csrf-token', csrfToken, {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 15 * 60 * 1000
+      maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
     await AuditLogModel.log('USER_REGISTER_SUCCESS', email, ip, 'Account email verified and activated.');
@@ -353,7 +353,7 @@ export const verifyLoginOtp = async (req, res) => {
     const accessToken = jwt.sign(
       { id: user.id, email: user.email, isAdmin: user.isAdmin || false },
       JWT_SECRET,
-      { expiresIn: '15m' }
+      { expiresIn: '7d' }
     );
 
     const refreshToken = jwt.sign(
@@ -379,11 +379,11 @@ export const verifyLoginOtp = async (req, res) => {
       maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
-    const csrfToken = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '15m' });
+    const csrfToken = jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '7d' });
     res.cookie('csrf-token', csrfToken, {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 15 * 60 * 1000
+      maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
     await AuditLogModel.log('USER_LOGIN_SUCCESS', email, ip, 'User verified OTP and logged in successfully.');
@@ -525,8 +525,8 @@ export const verifyJWT = (req, res, next) => {
   }
 
   const token = authHeader.split(' ')[1];
-  if (!token) {
-    return res.status(401).json({ error: 'Malformed token.' });
+  if (!token || token === 'null' || token === 'undefined') {
+    return res.status(401).json({ error: 'Malformed or missing token.' });
   }
 
   try {
@@ -538,6 +538,34 @@ export const verifyJWT = (req, res, next) => {
   } catch (error) {
     res.status(403).json({ error: 'Invalid or expired session token.' });
   }
+};
+
+// Optional JWT Middleware - sets req.userId = 'guest' if unauthenticated or token is missing
+export const optionalJWT = (req, res, next) => {
+  const authHeader = req.headers['authorization'];
+  if (!authHeader) {
+    req.userId = 'guest';
+    req.userIsAdmin = false;
+    return next();
+  }
+
+  const token = authHeader.split(' ')[1];
+  if (!token || token === 'null' || token === 'undefined') {
+    req.userId = 'guest';
+    req.userIsAdmin = false;
+    return next();
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.userId = decoded.id;
+    req.userEmail = decoded.email;
+    req.userIsAdmin = decoded.isAdmin || false;
+  } catch (error) {
+    req.userId = 'guest';
+    req.userIsAdmin = false;
+  }
+  next();
 };
 
 export const verifyAdmin = (req, res, next) => {
@@ -814,7 +842,7 @@ export const registerDirect = async (req, res) => {
     const accessToken = jwt.sign(
       { id: newUser.id, email: newUser.email, isAdmin: false },
       JWT_SECRET,
-      { expiresIn: '15m' }
+      { expiresIn: '7d' }
     );
 
     const refreshToken = jwt.sign(
@@ -837,11 +865,11 @@ export const registerDirect = async (req, res) => {
     });
 
     // Generate CSRF token for double-submit check
-    const csrfToken = jwt.sign({ id: newUser.id }, JWT_SECRET, { expiresIn: '15m' });
+    const csrfToken = jwt.sign({ id: newUser.id }, JWT_SECRET, { expiresIn: '7d' });
     res.cookie('csrf-token', csrfToken, {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 15 * 60 * 1000
+      maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
     await AuditLogModel.log('USER_REGISTER_SUCCESS', email, ip, 'Account registered directly with wizard details.');
@@ -918,7 +946,7 @@ export const registerAdmin = async (req, res) => {
     const accessToken = jwt.sign(
       { id: newUser.id, email: newUser.email, isAdmin: true },
       JWT_SECRET,
-      { expiresIn: '15m' }
+      { expiresIn: '7d' }
     );
 
     const refreshToken = jwt.sign(
@@ -941,11 +969,11 @@ export const registerAdmin = async (req, res) => {
     });
 
     // Generate CSRF token for double-submit check
-    const csrfToken = jwt.sign({ id: newUser.id }, JWT_SECRET, { expiresIn: '15m' });
+    const csrfToken = jwt.sign({ id: newUser.id }, JWT_SECRET, { expiresIn: '7d' });
     res.cookie('csrf-token', csrfToken, {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 15 * 60 * 1000
+      maxAge: 7 * 24 * 60 * 60 * 1000
     });
 
     await AuditLogModel.log('ADMIN_REGISTER_SUCCESS', email, ip, 'Admin account registered successfully with bank details.');

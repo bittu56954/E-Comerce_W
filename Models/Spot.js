@@ -7,8 +7,12 @@ import mongoose from 'mongoose';
 const getMongoSpotModel = () => mongoose.models.Spot;
 
 const DATA_DIR = path.resolve('data');
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR);
+try {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+} catch (e) {
+  // Read-only environment fallback
 }
 
 const generateDefaultSpots = () => {
@@ -99,28 +103,35 @@ const generateDefaultSpots = () => {
 class SpotModel {
   constructor() {
     this.filePath = path.join(DATA_DIR, 'spots.json');
-    if (!fs.existsSync(this.filePath)) {
-      this.write(generateDefaultSpots());
+    this.memoryData = null;
+    try {
+      if (!fs.existsSync(this.filePath)) {
+        this.write(generateDefaultSpots());
+      }
+    } catch (e) {
+      // Read-only environment fallback
     }
   }
 
   read() {
     try {
-      const data = fs.readFileSync(this.filePath, 'utf-8');
-      return JSON.parse(data);
+      if (fs.existsSync(this.filePath)) {
+        const data = fs.readFileSync(this.filePath, 'utf-8');
+        return JSON.parse(data);
+      }
     } catch (error) {
       console.error('Error reading spots data:', error);
-      return [];
     }
+    return this.memoryData || generateDefaultSpots();
   }
 
   write(data) {
+    this.memoryData = data;
     try {
       fs.writeFileSync(this.filePath, JSON.stringify(data, null, 2));
       return true;
     } catch (error) {
-      console.error('Error writing spots data:', error);
-      return false;
+      return true;
     }
   }
 

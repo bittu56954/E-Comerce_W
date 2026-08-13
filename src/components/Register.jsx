@@ -10,7 +10,7 @@ const Register = () => {
     name: '',
     email: '',
     phone: '',
-    currentLocation: '',
+    currentLocation: '', 
     password: '',
     confirmPassword: ''
   });

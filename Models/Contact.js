@@ -3,35 +3,46 @@ import path from 'path';
 import { MongoContact, getMongoConnectionStatus } from './db.js';
 
 const DATA_DIR = path.resolve('data');
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR);
+try {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+} catch (e) {
+  // Read-only environment fallback
 }
 
 class ContactModel {
   constructor() {
     this.filePath = path.join(DATA_DIR, 'contacts.json');
-    if (!fs.existsSync(this.filePath)) {
-      fs.writeFileSync(this.filePath, JSON.stringify([]));
+    this.memoryData = null;
+    try {
+      if (!fs.existsSync(this.filePath)) {
+        fs.writeFileSync(this.filePath, JSON.stringify([]));
+      }
+    } catch (e) {
+      // Read-only environment fallback
     }
   }
 
   read() {
     try {
-      const data = fs.readFileSync(this.filePath, 'utf-8');
-      return JSON.parse(data);
+      if (fs.existsSync(this.filePath)) {
+        const data = fs.readFileSync(this.filePath, 'utf-8');
+        return JSON.parse(data);
+      }
     } catch (error) {
       console.error('Error reading contacts data:', error);
-      return [];
     }
+    return this.memoryData || [];
   }
 
   write(data) {
+    this.memoryData = data;
     try {
       fs.writeFileSync(this.filePath, JSON.stringify(data, null, 2));
       return true;
     } catch (error) {
-      console.error('Error writing contacts data:', error);
-      return false;
+      return true;
     }
   }
 

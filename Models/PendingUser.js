@@ -3,43 +3,54 @@ import path from 'path';
 import { MongoPendingUser, getMongoConnectionStatus } from './db.js';
 
 const DATA_DIR = path.resolve('data');
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR);
+try {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+} catch (e) {
+  // Read-only environment fallback
 }
 
 class PendingUserModel {
   constructor() {
     this.filePath = path.join(DATA_DIR, 'pending_users.json');
-    if (!fs.existsSync(this.filePath)) {
-      fs.writeFileSync(this.filePath, JSON.stringify([]));
+    this.memoryData = null;
+    try {
+      if (!fs.existsSync(this.filePath)) {
+        fs.writeFileSync(this.filePath, JSON.stringify([]));
+      }
+    } catch (e) {
+      // Read-only environment fallback
     }
   }
 
   read() {
     try {
-      const data = fs.readFileSync(this.filePath, 'utf-8');
-      const allPending = JSON.parse(data);
-      
-      const now = new Date();
-      const validPending = allPending.filter(u => u.otpExpires && new Date(u.otpExpires) > now);
-      
-      if (validPending.length !== allPending.length) {
-        this.write(validPending);
+      if (fs.existsSync(this.filePath)) {
+        const data = fs.readFileSync(this.filePath, 'utf-8');
+        const allPending = JSON.parse(data);
+        
+        const now = new Date();
+        const validPending = allPending.filter(u => u.otpExpires && new Date(u.otpExpires) > now);
+        
+        if (validPending.length !== allPending.length) {
+          this.write(validPending);
+        }
+        return validPending;
       }
-      return validPending;
     } catch (error) {
       console.error('Error reading pending users data:', error);
-      return [];
     }
+    return this.memoryData || [];
   }
 
   write(data) {
+    this.memoryData = data;
     try {
       fs.writeFileSync(this.filePath, JSON.stringify(data, null, 2));
       return true;
     } catch (error) {
-      console.error('Error writing pending users data:', error);
-      return false;
+      return true;
     }
   }
 

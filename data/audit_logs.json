@@ -982,5 +982,29 @@
     "email": "krbittu803110@gmail.com",
     "ip": "::ffff:127.0.0.1",
     "details": "Credentials verified. Direct login session established."
+  },
+  {
+    "id": "log-1786598540550-j71hv",
+    "timestamp": "2026-08-13T05:22:20.550Z",
+    "action": "USER_REGISTER_SUCCESS",
+    "email": "test1786598538494@example.com",
+    "ip": "::1",
+    "details": "Account registered directly with wizard details."
+  },
+  {
+    "id": "log-1786599267412-qrr8g",
+    "timestamp": "2026-08-13T05:34:27.412Z",
+    "action": "USER_REGISTER_SUCCESS",
+    "email": "user_1786599267270@example.com",
+    "ip": "::1",
+    "details": "Account registered directly with wizard details."
+  },
+  {
+    "id": "log-1786599267443-u4fo1",
+    "timestamp": "2026-08-13T05:34:27.443Z",
+    "action": "USER_LOGIN_SUCCESS",
+    "email": "admin@gmail.com",
+    "ip": "::1",
+    "details": "Credentials verified. Direct login session established."
   }
 ]

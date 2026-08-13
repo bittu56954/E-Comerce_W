@@ -11,8 +11,8 @@ let dbConnectionPromise = null;
 const mongoURI = process.env.MONGODB_URI;
 
 if (mongoURI) {
-  console.log(`Connecting to MongoDB at: ${mongoURI}`);
-  dbConnectionPromise = mongoose.connect(mongoURI, { serverSelectionTimeoutMS: 5000 })
+  console.log(`Attempting MongoDB connection...`);
+  dbConnectionPromise = mongoose.connect(mongoURI, { serverSelectionTimeoutMS: 2000 })
     .then(async (m) => {
       isMongoConnected = true;
       console.log('====================================================');
@@ -24,7 +24,7 @@ if (mongoURI) {
     .catch((err) => {
       isMongoConnected = false;
       console.error('====================================================');
-      console.error('⚠️ DATABASE CONNECTION ERROR:', err.message);
+      console.error('⚠️ DATABASE CONNECTION NOTICE:', err.message);
       console.error('📂 PERSISTENCE FALLBACK: Active local JSON filesystem storage');
       console.error('====================================================');
     });
@@ -35,21 +35,10 @@ if (mongoURI) {
 }
 
 export const ensureDbConnection = async () => {
-  if (mongoose.connection.readyState === 1) {
+  if (mongoose.connection && mongoose.connection.readyState === 1) {
     return true;
   }
-  if (!mongoURI) {
-    return false;
-  }
-  if (dbConnectionPromise) {
-    try {
-      await dbConnectionPromise;
-      return mongoose.connection.readyState === 1;
-    } catch (err) {
-      return false;
-    }
-  }
-  return false;
+  return isMongoConnected;
 };
 
 // MONGODB SCHEMAS
