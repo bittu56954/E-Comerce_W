@@ -1006,5 +1006,37 @@
     "email": "admin@gmail.com",
     "ip": "::1",
     "details": "Credentials verified. Direct login session established."
+  },
+  {
+    "id": "log-1786601199356-r83r6",
+    "timestamp": "2026-08-13T06:06:39.356Z",
+    "action": "USER_REGISTER_SUCCESS",
+    "email": "single_reg_1786601199134@example.com",
+    "ip": "::1",
+    "details": "Account registered directly with wizard details."
+  },
+  {
+    "id": "log-1786601199526-asar9",
+    "timestamp": "2026-08-13T06:06:39.526Z",
+    "action": "USER_LOGIN_SUCCESS",
+    "email": "single_reg_1786601199134@example.com",
+    "ip": "::1",
+    "details": "Credentials verified. Direct login session established."
+  },
+  {
+    "id": "log-1786601199652-64koc",
+    "timestamp": "2026-08-13T06:06:39.652Z",
+    "action": "USER_LOGIN_SUCCESS",
+    "email": "single_reg_1786601199134@example.com",
+    "ip": "::1",
+    "details": "Credentials verified. Direct login session established."
+  },
+  {
+    "id": "log-1786601199782-fcedv",
+    "timestamp": "2026-08-13T06:06:39.782Z",
+    "action": "USER_LOGIN_SUCCESS",
+    "email": "single_reg_1786601199134@example.com",
+    "ip": "::1",
+    "details": "Credentials verified. Direct login session established."
   }
 ]

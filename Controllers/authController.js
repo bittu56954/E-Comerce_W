@@ -34,16 +34,25 @@ export const register = async (req, res) => {
       return res.status(400).json({ error: 'Please provide name, email, phone, currentLocation, and password.' });
     }
 
-    // Check if user already exists with email
-    const existingEmailUser = await UserModel.findOne({ email });
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPhone = phone.trim();
+
+    // Check if user already exists with email (Single registration per email)
+    const existingEmailUser = await UserModel.findOne({ email: cleanEmail });
     if (existingEmailUser) {
-      return res.status(400).json({ error: 'Email already registered.' });
+      return res.status(400).json({ 
+        error: 'This email is already registered! Please Log In with your password.',
+        alreadyRegistered: true
+      });
     }
 
     // Check if user already exists with phone
-    const existingPhoneUser = await UserModel.findOne({ phone });
+    const existingPhoneUser = await UserModel.findOne({ phone: cleanPhone });
     if (existingPhoneUser) {
-      return res.status(400).json({ error: 'Mobile number already registered.' });
+      return res.status(400).json({ 
+        error: 'This mobile number is already registered! Please Log In.',
+        alreadyRegistered: true
+      });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -110,21 +119,15 @@ export const login = async (req, res) => {
       return res.status(400).json({ error: 'Please enter both your email and password.' });
     }
 
-    let user = await UserModel.findOne({ email });
+    const cleanEmail = email.trim().toLowerCase();
+    let user = await UserModel.findOne({ email: cleanEmail });
     if (!user) {
-      return res.status(400).json({ error: 'Invalid credentials. Account not found.' });
-    }
-
-    // Check Account Lockout status
-    if (user.lockoutUntil && new Date(user.lockoutUntil) > new Date()) {
-      const remaining = Math.round((new Date(user.lockoutUntil) - new Date()) / 1000 / 60);
-      await AuditLogModel.log('LOGIN_ATTEMPT_LOCKED', email, ip, 'Attempt to login to a locked account.');
-      return res.status(403).json({ error: `Account is temporarily locked. Please try again in ${remaining} minute(s).` });
+      return res.status(400).json({ error: 'No account found with this email. Please Register first.' });
     }
 
     // Verify password (allow plain check for admin credentials or standard bcrypt verification)
     let isPasswordValid = false;
-    if (email === 'admin@gmail.com' && password === 'admin123') {
+    if (cleanEmail === 'admin@gmail.com' && password === 'admin123') {
       isPasswordValid = true;
     } else {
       isPasswordValid = await bcrypt.compare(password, user.password);
@@ -137,15 +140,21 @@ export const login = async (req, res) => {
       if (attempts >= 5) {
         update.lockoutUntil = new Date(Date.now() + 15 * 60 * 1000); // 15 mins lock
         update.failedLoginAttempts = 0; // reset counter
-        await AuditLogModel.log('ACCOUNT_LOCKOUT', email, ip, 'Account locked for 15 minutes due to 5 consecutive password failures.');
+        await AuditLogModel.log('ACCOUNT_LOCKOUT', cleanEmail, ip, 'Account locked for 15 minutes due to 5 consecutive password failures.');
         await UserModel.findByIdAndUpdate(user.id, update);
         return res.status(403).json({ error: 'Account has been locked for 15 minutes due to 5 failed attempts.' });
       }
 
       await UserModel.findByIdAndUpdate(user.id, update);
-      await AuditLogModel.log('USER_LOGIN_FAILED', email, ip, `Failed password attempt ${attempts}/5.`);
-      return res.status(400).json({ error: `Invalid access credentials. Wrong password! Attempt ${attempts}/5.` });
+      await AuditLogModel.log('USER_LOGIN_FAILED', cleanEmail, ip, `Failed password attempt ${attempts}/5.`);
+      return res.status(400).json({ error: `Incorrect password! Please check and try again (Attempt ${attempts}/5).` });
     }
+
+    // Reset failed login attempts on successful login so users can login anytime
+    await UserModel.findByIdAndUpdate(user.id, {
+      failedLoginAttempts: 0,
+      lockoutUntil: null
+    });
 
     // Session authorization setup
     const accessToken = jwt.sign(
@@ -805,16 +814,25 @@ export const registerDirect = async (req, res) => {
 
     // No OTP check required for registration. Direct wizard register active.
 
-    // Check if user already exists with email
-    const existingEmailUser = await UserModel.findOne({ email });
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPhone = phone.trim();
+
+    // Check if user already exists with email (Strict 1 registration per email)
+    const existingEmailUser = await UserModel.findOne({ email: cleanEmail });
     if (existingEmailUser) {
-      return res.status(400).json({ error: 'Email already registered.' });
+      return res.status(400).json({ 
+        error: 'This email is already registered! Please Log In with your password.',
+        alreadyRegistered: true
+      });
     }
 
     // Check if user already exists with phone
-    const existingPhoneUser = await UserModel.findOne({ phone });
+    const existingPhoneUser = await UserModel.findOne({ phone: cleanPhone });
     if (existingPhoneUser) {
-      return res.status(400).json({ error: 'Mobile number already registered.' });
+      return res.status(400).json({ 
+        error: 'This mobile number is already registered! Please Log In.',
+        alreadyRegistered: true
+      });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);

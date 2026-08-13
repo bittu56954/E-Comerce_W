@@ -148,6 +148,11 @@ const Register = () => {
       if (!response.ok) {
         triggerToast(data.error || 'Registration failed.', 'error');
         setLoading(false);
+        if (data.alreadyRegistered) {
+          setTimeout(() => {
+            navigate('/login', { state: { email: formData.email } });
+          }, 1500);
+        }
         return;
       }
 

@@ -179,5 +179,33 @@
     "regNo": "",
     "year": "",
     "paymentPreference": "COD"
+  },
+  {
+    "id": "1786601199348",
+    "createdAt": "2026-08-13T06:06:39.348Z",
+    "isVerified": true,
+    "otpEmailCode": null,
+    "otpPhoneCode": null,
+    "otpExpires": null,
+    "failedLoginAttempts": 0,
+    "lockoutUntil": null,
+    "refreshTokens": [
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjE3ODY2MDExOTkzNDgiLCJlbWFpbCI6InNpbmdsZV9yZWdfMTc4NjYwMTE5OTEzNEBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjYwMTE5OSwiZXhwIjoxNzg3MjA1OTk5fQ.U2Uza6IX3pXgvJcQW-j-YXE9YQbyU28GftDNDbJqTXE",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjE3ODY2MDExOTkzNDgiLCJlbWFpbCI6InNpbmdsZV9yZWdfMTc4NjYwMTE5OTEzNEBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjYwMTE5OSwiZXhwIjoxNzg3MjA1OTk5fQ.U2Uza6IX3pXgvJcQW-j-YXE9YQbyU28GftDNDbJqTXE",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjE3ODY2MDExOTkzNDgiLCJlbWFpbCI6InNpbmdsZV9yZWdfMTc4NjYwMTE5OTEzNEBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjYwMTE5OSwiZXhwIjoxNzg3MjA1OTk5fQ.U2Uza6IX3pXgvJcQW-j-YXE9YQbyU28GftDNDbJqTXE",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjE3ODY2MDExOTkzNDgiLCJlbWFpbCI6InNpbmdsZV9yZWdfMTc4NjYwMTE5OTEzNEBleGFtcGxlLmNvbSIsImlhdCI6MTc4NjYwMTE5OSwiZXhwIjoxNzg3MjA1OTk5fQ.U2Uza6IX3pXgvJcQW-j-YXE9YQbyU28GftDNDbJqTXE"
+    ],
+    "name": "Single Reg User",
+    "email": "single_reg_1786601199134@example.com",
+    "phone": "9880267050",
+    "currentLocation": "Bhilai",
+    "password": "$2b$10$ElgQndYDCDdbJcfY.GZeVOSJKy9LXu9In3N2MAH71DmHF7VCQBa1i",
+    "gender": "",
+    "parentName": "",
+    "college": "",
+    "course": "",
+    "regNo": "",
+    "year": "",
+    "paymentPreference": "COD"
   }
 ]

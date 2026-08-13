@@ -48,11 +48,14 @@ class UserModel {
 
   async findOne(query = {}) {
     const { email, phone } = query;
+    const cleanEmail = email ? email.trim().toLowerCase() : null;
+    const cleanPhone = phone ? phone.trim() : null;
+
     if (getMongoConnectionStatus()) {
       try {
         let mongoQuery = {};
-        if (email) mongoQuery.email = new RegExp(`^${email}$`, 'i');
-        if (phone) mongoQuery.phone = phone;
+        if (cleanEmail) mongoQuery.email = new RegExp(`^${cleanEmail}$`, 'i');
+        if (cleanPhone) mongoQuery.phone = cleanPhone;
         const found = await MongoUser.findOne(mongoQuery);
         if (found) return found.toObject();
       } catch (err) {
@@ -61,8 +64,8 @@ class UserModel {
     }
     const users = this.read();
     const found = users.find(u => {
-      if (email && u.email.toLowerCase() !== email.toLowerCase()) return false;
-      if (phone && u.phone !== phone) return false;
+      if (cleanEmail && (!u.email || u.email.trim().toLowerCase() !== cleanEmail)) return false;
+      if (cleanPhone && (!u.phone || u.phone.trim() !== cleanPhone)) return false;
       return true;
     });
     return found ? { ...found } : null;
