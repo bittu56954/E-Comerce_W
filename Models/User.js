@@ -2,7 +2,9 @@ import fs from 'fs';
 import path from 'path';
 import { MongoUser, getMongoConnectionStatus } from './db.js';
 
-const DATA_DIR = path.resolve('data');
+const ROOT_DATA_DIR = path.resolve('data');
+const DATA_DIR = process.env.VERCEL ? path.join('/tmp', 'data') : ROOT_DATA_DIR;
+
 try {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -14,10 +16,16 @@ try {
 class UserModel {
   constructor() {
     this.filePath = path.join(DATA_DIR, 'users.json');
+    this.rootFilePath = path.join(ROOT_DATA_DIR, 'users.json');
     this.memoryData = null;
     try {
       if (!fs.existsSync(this.filePath)) {
-        fs.writeFileSync(this.filePath, JSON.stringify([]));
+        if (fs.existsSync(this.rootFilePath)) {
+          const initial = fs.readFileSync(this.rootFilePath, 'utf-8');
+          fs.writeFileSync(this.filePath, initial);
+        } else {
+          fs.writeFileSync(this.filePath, JSON.stringify([]));
+        }
       }
     } catch (e) {
       // Read-only environment fallback
@@ -28,6 +36,10 @@ class UserModel {
     try {
       if (fs.existsSync(this.filePath)) {
         const data = fs.readFileSync(this.filePath, 'utf-8');
+        return JSON.parse(data);
+      }
+      if (fs.existsSync(this.rootFilePath)) {
+        const data = fs.readFileSync(this.rootFilePath, 'utf-8');
         return JSON.parse(data);
       }
     } catch (error) {
