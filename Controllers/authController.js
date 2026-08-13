@@ -4,6 +4,7 @@ import UserModel from '../Models/User.js';
 import PendingUserModel from '../Models/PendingUser.js';
 import AuditLogModel from '../Models/AuditLog.js';
 import { sendEmailOTP, sendSmsOTP } from '../Services/otpService.js';
+import { ensureDbConnection } from '../Models/db.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'zomato_secret_key_2026';
 const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || 'zomato_refresh_secret_key_2026';
@@ -27,6 +28,7 @@ const logOTPsToConsole = (email, emailOtp, phoneOtp) => {
 
 export const register = async (req, res) => {
   try {
+    await ensureDbConnection();
     const { name, email, phone, currentLocation, password } = req.body;
     const ip = req.ip || req.connection.remoteAddress;
 
@@ -112,6 +114,7 @@ export const register = async (req, res) => {
 
 export const login = async (req, res) => {
   try {
+    await ensureDbConnection();
     const { email, password } = req.body;
     const ip = req.ip || req.connection.remoteAddress;
 
@@ -792,6 +795,7 @@ export const checkVerifyOtpOnly = async (req, res) => {
 
 export const registerDirect = async (req, res) => {
   try {
+    await ensureDbConnection();
     const {
       name,
       email,

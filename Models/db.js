@@ -2,43 +2,69 @@ import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
+import dns from 'dns';
 
 dotenv.config();
+
+// Configure reliable DNS servers for MongoDB Atlas SRV resolution
+try {
+  dns.setServers(['8.8.8.8', '8.8.4.4', '1.1.1.1']);
+} catch (e) {
+  // Ignore DNS config error on restricted platforms
+}
+
+const DEFAULT_MONGO_URI = 'mongodb+srv://krbittu803111_db_user:hPI4uZ32guHtYIYf@cluster0.u1souja.mongodb.net/zomato_ecommerce?retryWrites=true&w=majority';
+const mongoURI = process.env.MONGODB_URI || DEFAULT_MONGO_URI;
 
 let isMongoConnected = false;
 let dbConnectionPromise = null;
 
-const mongoURI = process.env.MONGODB_URI;
+export const connectToDatabase = async () => {
+  if (mongoose.connection && mongoose.connection.readyState === 1) {
+    isMongoConnected = true;
+    return true;
+  }
+  if (dbConnectionPromise) {
+    try {
+      await dbConnectionPromise;
+      return mongoose.connection.readyState === 1;
+    } catch (e) {
+      dbConnectionPromise = null;
+    }
+  }
 
-if (mongoURI) {
-  console.log(`Attempting MongoDB connection...`);
-  dbConnectionPromise = mongoose.connect(mongoURI, { serverSelectionTimeoutMS: 2000 })
-    .then(async (m) => {
-      isMongoConnected = true;
-      console.log('====================================================');
-      console.log('🔌 DATABASE: Successfully connected to MongoDB! (Active)');
-      console.log('====================================================');
-      await syncLocalDataToMongo();
-      return m;
-    })
-    .catch((err) => {
-      isMongoConnected = false;
-      console.error('====================================================');
-      console.error('⚠️ DATABASE CONNECTION NOTICE:', err.message);
-      console.error('📂 PERSISTENCE FALLBACK: Active local JSON filesystem storage');
-      console.error('====================================================');
+  try {
+    console.log('Connecting to MongoDB Atlas...');
+    dbConnectionPromise = mongoose.connect(mongoURI, {
+      serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 5000
     });
-} else {
-  console.log('====================================================');
-  console.log('📂 PERSISTENCE: MONGODB_URI not found. Fallback local JSON storage active.');
-  console.log('====================================================');
-}
+    await dbConnectionPromise;
+    isMongoConnected = true;
+    console.log('====================================================');
+    console.log('🔌 DATABASE: Successfully connected to MongoDB Atlas! (Active)');
+    console.log('====================================================');
+    await syncLocalDataToMongo();
+    return true;
+  } catch (err) {
+    isMongoConnected = false;
+    dbConnectionPromise = null;
+    console.error('====================================================');
+    console.error('⚠️ DATABASE CONNECTION NOTICE:', err.message);
+    console.error('📂 PERSISTENCE FALLBACK: Active local JSON filesystem storage');
+    console.error('====================================================');
+    return false;
+  }
+};
+
+// Initiate immediate connection attempt
+connectToDatabase();
 
 export const ensureDbConnection = async () => {
   if (mongoose.connection && mongoose.connection.readyState === 1) {
     return true;
   }
-  return isMongoConnected;
+  return await connectToDatabase();
 };
 
 // MONGODB SCHEMAS
