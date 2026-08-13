@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { triggerToast } from './Toast';
+import { getCachedSettings } from '../utils/apiCache';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -50,10 +51,9 @@ const Navbar = () => {
 
     const fetchSettings = async () => {
       try {
-        const response = await fetch('/api/settings');
-        const data = await response.json();
-        if (response.ok && data.settings && data.settings.storeName) {
-          setStoreName(data.settings.storeName);
+        const settings = await getCachedSettings();
+        if (settings && settings.storeName) {
+          setStoreName(settings.storeName);
         }
       } catch (error) {
         console.error('Navbar fetch settings error:', error);

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { triggerToast } from './Toast';
+import { getCachedSettings } from '../utils/apiCache';
 import './Home.css';
 
 const defaultDiningOutSpots = (() => {
@@ -196,10 +197,9 @@ const Home = () => {
   useEffect(() => {
     const fetchSettingsAndCategories = async () => {
       try {
-        const settingsRes = await fetch('/api/settings');
-        if (settingsRes.ok) {
-          const settingsData = await settingsRes.json();
-          setSettings(settingsData.settings);
+        const settingsData = await getCachedSettings();
+        if (settingsData && Object.keys(settingsData).length > 0) {
+          setSettings(settingsData);
         }
         
         const categoriesRes = await fetch('/api/categories');

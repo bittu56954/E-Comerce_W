@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
+import { getCachedSettings } from '../utils/apiCache';
 import './AnimatedBackground.css';
 
 const DEFAULT_BACKGROUND_IMAGES = {
@@ -17,10 +18,9 @@ const AnimatedBackground = ({ page = 'home' }) => {
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const response = await fetch('/api/settings');
-        const data = await response.json();
-        if (response.ok && data.settings && data.settings.backgrounds) {
-          setBackgrounds(prev => ({ ...prev, ...data.settings.backgrounds }));
+        const settings = await getCachedSettings();
+        if (settings && settings.backgrounds) {
+          setBackgrounds(prev => ({ ...prev, ...settings.backgrounds }));
         }
       } catch (error) {
         console.error('Fetch settings background error:', error);
