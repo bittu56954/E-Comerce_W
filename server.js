@@ -24,6 +24,20 @@ const PORT = process.env.PORT || 5000;
 // Trust proxy for Vercel, reverse proxies, and local vite dev server
 app.set('trust proxy', 1);
 
+// Disable ETags completely to prevent 304 Not Modified status codes
+app.set('etag', false);
+
+// Apply anti-caching headers on all API responses so browser always gets 200 OK
+app.use('/api', (req, res, next) => {
+  res.set({
+    'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
+    'Pragma': 'no-cache',
+    'Expires': '0',
+    'Surrogate-Control': 'no-store'
+  });
+  next();
+});
+
 // Apply Helmet for Secure HTTP Headers (disabling contentSecurityPolicy in development if needed, or keeping default)
 app.use(helmet({
   contentSecurityPolicy: false // Keep it false to make sure front-end dynamic assets from dev server loads properly
